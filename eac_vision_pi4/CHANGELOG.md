@@ -1,5 +1,9 @@
 # Novità
 
+## 0.5.9
+
+- Corretta l'etichetta della versione mostrata alle app e alla pagina web (riportava 0.5.7).
+
 ## 0.5.8
 
 - Nuova opzione «Latenza camere» nella configurazione dell'add-on (0–30 secondi): le app mostrano nelle registrazioni l'orario vero dei fotogrammi, allineato all'orologio a schermo delle telecamere, e gli eventi si aprono nel punto giusto.
