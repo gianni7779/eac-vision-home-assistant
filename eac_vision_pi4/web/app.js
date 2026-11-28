@@ -286,10 +286,43 @@ async function update() {
     document.body.classList.toggle('hide-camera-name',state.show_names===false);
     $('ha-dot').classList.toggle('ok',!state.ha_error);
     $('ha-label').textContent=state.ha_error?'Home Assistant non disponibile':'Home Assistant collegato';
+    checkMotionAlerts(state);
     if(page==='settings')renderSettings();
     if(page==='live')renderLive();
     if(page==='recordings'&&firstLoad)loadRecordings();
   } catch(error) { toast('Servizio non disponibile: '+error.message); }
+}
+
+/* Avviso a schermo dei movimenti rilevati: card in basso a destra con la foto della telecamera. */
+let motionAlertStates={};
+let motionAlertUntil={};
+let motionToastEl=null;
+let motionToastTimer=null;
+function hideMotionToast(){if(motionToastEl){motionToastEl.remove();motionToastEl=null;clearTimeout(motionToastTimer)}}
+function showMotionToast(cam){
+  hideMotionToast();
+  const card=document.createElement('div');card.id='detection-toast-card';
+  const img=document.createElement('img');img.alt='';img.src=apiUrl('api/snapshot/'+encodeURIComponent(cam.id));
+  img.addEventListener('error',()=>img.remove());
+  const body=document.createElement('div');body.className='detection-toast-body';
+  const strong=document.createElement('strong');strong.textContent='Movimento';
+  const small=document.createElement('small');small.textContent=cam.name+' · '+new Date().toLocaleTimeString('it-IT')+' · tocca per il live';
+  body.append(strong,small);card.append(img,body);
+  card.addEventListener('click',()=>{hideMotionToast();setPage('live');openCameraDetail(cam.id)});
+  document.body.append(card);motionToastEl=card;
+  motionToastTimer=setTimeout(hideMotionToast,10000);
+}
+function checkMotionAlerts(next){
+  if(localStorage.getItem('eac-detection-toast')==='0')return;
+  const now=Date.now();
+  for(const cam of next.cameras||[]){
+    const was=!!motionAlertStates[cam.id];
+    motionAlertStates[cam.id]=!!cam.motion;
+    if(cam.motion&&!was&&!(motionAlertUntil[cam.id]>now)){
+      motionAlertUntil[cam.id]=now+90000;
+      showMotionToast(cam);
+    }
+  }
 }
 function renderSettings() {
   if(!state)return;
@@ -571,6 +604,8 @@ $('show-camera-names').addEventListener('change',async event=>{
   try{await request('api/view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({show_names:event.target.checked})});await update();toast('Vista aggiornata')}
   catch(error){event.target.checked=!event.target.checked;toast(error.message)}
 });
+$('detection-toast').checked=localStorage.getItem('eac-detection-toast')!=='0';
+$('detection-toast').addEventListener('change',event=>{localStorage.setItem('eac-detection-toast',event.target.checked?'1':'0');if(!event.target.checked)hideMotionToast()});
 $('record-cam').addEventListener('change',loadRecordings);$('record-day').addEventListener('change',loadSegments);$('record-refresh').addEventListener('click',loadRecordings);
 for(const [id,step] of [['record-prev',1],['record-next',-1]])$(id).addEventListener('click',()=>{
   const select=$('record-day'),next=select.selectedIndex+step;

@@ -39,6 +39,10 @@ DISCO O NAS
    In questa versione i file registrati contengono il video, senza audio.
 4. Puoi impostare giorni di conservazione e limite di spazio. Con meno di 2 GB
    liberi o se il NAS non risponde, nuove registrazioni vengono fermate.
+5. Se l'orario delle registrazioni nelle app risulta in avanti rispetto
+   all'orologio a schermo delle telecamere (di solito 5–15 secondi con le
+   camere Wi-Fi), imposta "Latenza camere" nella configurazione dell'add-on
+   (0–30 secondi): le app mostreranno l'orario vero dei fotogrammi.
 
 PC, TV E TELEFONO
 In Impostazioni EAC Vision Home Assistant copia il codice client. Nell'app EAC Vision

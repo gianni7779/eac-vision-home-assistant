@@ -1,5 +1,11 @@
 # Novità
 
+## 0.5.8
+
+- Nuova opzione «Latenza camere» nella configurazione dell'add-on (0–30 secondi): le app mostrano nelle registrazioni l'orario vero dei fotogrammi, allineato all'orologio a schermo delle telecamere, e gli eventi si aprono nel punto giusto.
+- Le registrazioni hanno l'indice MP4 all'inizio del file (faststart): la riproduzione su Android parte subito.
+- Nella pagina web un avviso in basso a destra segnala il movimento di una telecamera con la sua foto; lo tocchi e si apre il live. Si attiva e disattiva nelle Impostazioni di riproduzione.
+
 ## 0.5.7
 
 - La vista Telecamere permette di riordinare le camere con trascinamento su PC oppure toccando camera e posizione. L'ordine resta salvato e viene restituito anche alle app collegate.
