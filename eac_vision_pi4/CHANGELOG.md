@@ -1,5 +1,10 @@
 # Novità
 
+## 0.5.11
+
+- La conversione H.264 delle registrazioni vecchie ora riprova con un metodo di scorta e,
+  se fallisce, scrive nel registro dell'add-on l'errore esatto di ffmpeg.
+
 ## 0.5.10
 
 - Le registrazioni si possono vedere anche sui dispositivi che non decodificano il codec
