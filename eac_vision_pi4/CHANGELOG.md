@@ -1,5 +1,10 @@
 # Novità
 
+## 0.5.10
+
+- Le registrazioni si possono vedere anche sui dispositivi che non decodificano il codec
+  della telecamera: le app chiedono la versione convertita in H.264 con il parametro conv.
+
 ## 0.5.9
 
 - Corretta l'etichetta della versione mostrata alle app e alla pagina web (riportava 0.5.7).
