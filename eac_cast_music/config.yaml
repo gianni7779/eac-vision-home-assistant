@@ -1,0 +1,22 @@
+name: EAC Cast Musica
+slug: eac_cast_music
+version: "1.0.0"
+description: Lettore musicale privato nel browser, con brani salvati su Home Assistant
+arch:
+  - aarch64
+  - amd64
+startup: services
+boot: auto
+init: false
+ingress: true
+ingress_port: 8099
+ingress_stream: true
+panel_icon: mdi:music-circle
+panel_title: EAC Musica
+panel_admin: true
+watchdog: "tcp://[HOST]:[PORT:8099]"
+map:
+  - type: media
+    read_only: false
+options: {}
+schema: {}

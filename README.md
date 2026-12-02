@@ -2,6 +2,10 @@
 
 Repository per installare **EAC Vision Home Assistant** dallo Store delle App di Home Assistant OS. Funziona su Raspberry Pi 4 a 64 bit e mini PC x64 con Home Assistant OS.
 
+## EAC Cast Musica
+
+Questo repository contiene anche **EAC Cast Musica**, il lettore musicale privato da aprire nel browser tramite Home Assistant. Se hai già aggiunto il repository per EAC Vision, aggiorna lo Store delle app e installa **EAC Cast Musica**. Altrimenti aggiungi il link di questo repository seguendo i passaggi qui sotto. La musica suona nel browser e puoi caricare altri brani dalla pagina. I file MP3 personali non sono pubblicati nel repository.
+
 ## Installazione
 
 1. In Home Assistant apri **Impostazioni → App → Installa app**.

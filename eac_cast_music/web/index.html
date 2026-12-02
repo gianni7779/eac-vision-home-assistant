@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071322">
+  <title>EAC Cast · Musica</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-dot"></span><strong>EAC</strong><span>CAST</span><i></i><small>MUSICA</small></div>
+      <div class="top-status"><span class="online-dot"></span> Musica locale · ordine casuale</div>
+    </header>
+
+    <main class="layout">
+      <section class="player" aria-label="Lettore musicale">
+        <div class="ambient" id="ambient"></div>
+        <div class="player-content">
+          <div class="cover" id="cover"><div class="cover-fallback">♫</div></div>
+          <div class="now">
+            <div class="eyebrow"><span></span> IN RIPRODUZIONE</div>
+            <h1 id="title">La tua musica</h1>
+            <div class="artist" id="artist">Scegli un brano dalla lista</div>
+            <div class="album" id="album">La musica viene riprodotta in questo browser</div>
+
+            <div class="transport">
+              <div class="timeline">
+                <span id="currentTime">0:00</span>
+                <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posizione del brano">
+                <span id="duration">0:00</span>
+              </div>
+              <div class="controls">
+                <button id="shuffle" class="icon-btn selected" title="Riproduzione casuale" aria-label="Riproduzione casuale attiva" type="button">⤨</button>
+                <button id="previous" class="icon-btn" title="Brano precedente" aria-label="Brano precedente" type="button">⏮</button>
+                <button id="play" class="play-btn" title="Riproduci o metti in pausa" aria-label="Riproduci" type="button">▶</button>
+                <button id="next" class="icon-btn" title="Brano successivo" aria-label="Brano successivo" type="button">⏭</button>
+                <div class="volume"><span aria-hidden="true">◖))</span><input id="volume" type="range" min="0" max="100" value="80" aria-label="Volume"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <audio id="audio" preload="metadata"></audio>
+      </section>
+
+      <aside class="library" aria-label="Lista delle canzoni">
+        <div class="library-head">
+          <div>
+            <div class="section-label">LA TUA RACCOLTA</div>
+            <h2>Canzoni <span id="count">0</span></h2>
+          </div>
+          <button id="refresh" class="refresh" type="button" title="Aggiorna elenco" aria-label="Aggiorna elenco">↻</button>
+        </div>
+        <div class="library-actions">
+          <button id="random" class="primary" type="button">▶ &nbsp; Riproduci casuale</button>
+          <button id="add" class="secondary" type="button">＋ &nbsp; Aggiungi musica</button>
+        </div>
+        <label class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Cerca una canzone o artista" autocomplete="off" aria-label="Cerca una canzone o artista"></label>
+        <div id="songList" class="songs"></div>
+        <div id="empty" class="empty" hidden><div>♫</div><strong>Nessuna canzone</strong><p>Apri “Aggiungi musica” e carica la tua cartella.</p></div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="uploadDialog" aria-labelledby="uploadTitle">
+    <div class="dialog-header"><div><div class="section-label">HOME ASSISTANT</div><h2 id="uploadTitle">Aggiungi musica</h2></div><button id="closeDialog" type="button" aria-label="Chiudi">×</button></div>
+    <p>Seleziona file audio o una cartella dal telefono o computer. I brani vengono copiati sul server Home Assistant e restano disponibili anche quando chiudi questa pagina.</p>
+    <div class="upload-choices">
+      <button id="chooseFiles" type="button"><strong>♫</strong><span>Seleziona file</span><small>MP3, M4A, AAC, OGG, WAV, FLAC</small></button>
+      <button id="chooseFolder" type="button"><strong>▣</strong><span>Seleziona cartella</span><small>Carica tutte le canzoni insieme</small></button>
+    </div>
+    <input id="filesInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac" multiple hidden>
+    <input id="folderInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac" webkitdirectory directory multiple hidden>
+    <div id="uploadProgress" class="upload-progress" hidden><div id="uploadStatus">Preparazione…</div><progress id="progress" max="100" value="0"></progress></div>
+    <div id="uploadError" class="error" role="alert" hidden></div>
+  </dialog>
+</body>
+</html>
