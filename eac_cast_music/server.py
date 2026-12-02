@@ -311,6 +311,55 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
+    def read_exact(self, target, length: int) -> int:
+        remaining = length
+        while remaining:
+            chunk = self.rfile.read(min(256 * 1024, remaining))
+            if not chunk:
+                raise OSError("Trasferimento interrotto")
+            target.write(chunk)
+            remaining -= len(chunk)
+        return length
+
+    def read_chunked(self, target) -> int:
+        """Home Assistant Ingress streams uploads with Transfer-Encoding: chunked (no Content-Length)."""
+        total = 0
+        while True:
+            line = self.rfile.readline(1024)
+            if not line:
+                raise OSError("Trasferimento interrotto")
+            size = int(line.split(b";", 1)[0].strip() or b"0", 16)
+            if size == 0:
+                while self.rfile.readline(1024) not in (b"\r\n", b"\n", b""):
+                    pass
+                return total
+            total += size
+            if total > MAX_ZIP:
+                self.close_connection = True
+                raise ValueError("File troppo grande")
+            self.read_exact(target, size)
+            self.rfile.readline(16)
+
+    def do_DELETE(self):
+        if not self.guard():
+            return
+        path = urlsplit(self.path).path
+        if not path.startswith("/api/tracks/"):
+            return self.problem(404, "Pagina non trovata")
+        identifier = path.rsplit("/", 1)[-1]
+        scan()
+        with lock:
+            song = tracks.get(identifier)
+        if song is None:
+            return self.problem(404, "Brano non trovato")
+        song.unlink(missing_ok=True)
+        folder = song.parent
+        while folder != ROOT and folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()
+            folder = folder.parent
+        scan()
+        self.answer(200, b'{"deleted": true}')
+
     def do_POST(self):
         if not self.guard():
             return
@@ -324,20 +373,18 @@ class Handler(BaseHTTPRequestHandler):
         try:
             relative = safe_relative(query.get("path", [""])[0])
             mime = query.get("type", [""])[0]
-            length = int(self.headers.get("Content-Length", "-1"))
-            if length < 1 or length > MAX_ZIP:
+            chunked = "chunked" in self.headers.get("Transfer-Encoding", "").lower()
+            length = -1 if chunked else int(self.headers.get("Content-Length", "-1"))
+            if not chunked and (length < 1 or length > MAX_ZIP):
+                self.close_connection = True
                 return self.problem(413, f"{relative.name}: dimensione non valida")
             staging = ROOT / ".uploads"
             staging.mkdir(parents=True, exist_ok=True)
             temporary = staging / f"{os.getpid()}-{threading.get_ident()}.part"
             with temporary.open("wb") as target:
-                remaining = length
-                while remaining:
-                    chunk = self.rfile.read(min(256 * 1024, remaining))
-                    if not chunk:
-                        raise OSError("Trasferimento interrotto")
-                    target.write(chunk)
-                    remaining -= len(chunk)
+                length = self.read_chunked(target) if chunked else self.read_exact(target, length)
+            if length < 1:
+                raise ValueError(f"{relative.name}: file vuoto")
             detected = sniff(temporary)
             if detected == ".zip" or relative.suffix.lower() == ".zip":
                 parent = relative.parent if relative.parent != Path(".") else None

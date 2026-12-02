@@ -1,6 +1,6 @@
 name: EAC Cast Musica
 slug: eac_cast_music
-version: "1.1.0"
+version: "1.1.1"
 description: Lettore musicale privato nel browser; apri http://IP-di-HA:8800 dalla rete di casa
 arch:
   - aarch64
