@@ -66,13 +66,13 @@
 
   <dialog id="uploadDialog" aria-labelledby="uploadTitle">
     <div class="dialog-header"><div><div class="section-label">HOME ASSISTANT</div><h2 id="uploadTitle">Aggiungi musica</h2></div><button id="closeDialog" type="button" aria-label="Chiudi">×</button></div>
-    <p>Seleziona file audio o una cartella dal telefono o computer. I brani vengono copiati sul server Home Assistant e restano disponibili anche quando chiudi questa pagina.</p>
+    <p>Seleziona file audio, uno ZIP di canzoni o una cartella dal telefono o computer. I brani vengono copiati sul server Home Assistant e restano disponibili anche quando chiudi questa pagina.</p>
     <div class="upload-choices">
-      <button id="chooseFiles" type="button"><strong>♫</strong><span>Seleziona file</span><small>MP3, M4A, AAC, OGG, WAV, FLAC</small></button>
+      <button id="chooseFiles" type="button"><strong>♫</strong><span>Seleziona file</span><small>MP3, M4A, OGG, WAV, FLAC o ZIP</small></button>
       <button id="chooseFolder" type="button"><strong>▣</strong><span>Seleziona cartella</span><small>Carica tutte le canzoni insieme</small></button>
     </div>
-    <input id="filesInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac" multiple hidden>
-    <input id="folderInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac" webkitdirectory directory multiple hidden>
+    <input id="filesInput" type="file" multiple hidden>
+    <input id="folderInput" type="file" webkitdirectory directory multiple hidden>
     <div id="uploadProgress" class="upload-progress" hidden><div id="uploadStatus">Preparazione…</div><progress id="progress" max="100" value="0"></progress></div>
     <div id="uploadError" class="error" role="alert" hidden></div>
   </dialog>

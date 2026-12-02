@@ -1,7 +1,7 @@
 name: EAC Cast Musica
 slug: eac_cast_music
-version: "1.0.0"
-description: Lettore musicale privato nel browser, con brani salvati su Home Assistant
+version: "1.1.0"
+description: Lettore musicale privato nel browser; apri http://IP-di-HA:8800 dalla rete di casa
 arch:
   - aarch64
   - amd64
@@ -15,6 +15,10 @@ panel_icon: mdi:music-circle
 panel_title: EAC Musica
 panel_admin: true
 watchdog: "tcp://[HOST]:[PORT:8099]"
+ports:
+  8099/tcp: 8800
+ports_description:
+  8099/tcp: Pagina musica nella rete locale (senza login HA)
 map:
   - type: media
     read_only: false

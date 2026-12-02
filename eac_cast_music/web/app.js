@@ -130,13 +130,18 @@ function previous() {
 async function uploadFile(file, path, number, total) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `api/upload?path=${encodeURIComponent(path)}`);
+    xhr.open('POST', `api/upload?path=${encodeURIComponent(path)}&type=${encodeURIComponent(file.type || '')}`);
     xhr.setRequestHeader('Content-Type', 'application/octet-stream');
     xhr.setRequestHeader('X-EAC-Upload', '1');
     xhr.upload.onprogress = event => {
       if (event.lengthComputable) $('progress').value = Math.round(((number + event.loaded / event.total) / total) * 100);
     };
-    xhr.onload = () => xhr.status === 201 ? resolve() : reject(new Error(`${path}: ${xhr.responseText || xhr.status}`));
+    xhr.onload = () => {
+      if (xhr.status === 201) return resolve();
+      let message = String(xhr.status);
+      try { message = JSON.parse(xhr.responseText).error || message; } catch { message = xhr.responseText || message; }
+      reject(new Error(message));
+    };
     xhr.onerror = () => reject(new Error(`Connessione interrotta durante ${path}`));
     xhr.send(file);
   });
@@ -144,25 +149,30 @@ async function uploadFile(file, path, number, total) {
 
 async function upload(files) {
   if (uploading) return;
-  const accepted = [...files].filter(file => /\.(mp3|m4a|aac|ogg|wav|flac)$/i.test(file.name));
-  if (!accepted.length) { $('uploadError').textContent = 'Seleziona una cartella o file audio supportati.'; $('uploadError').hidden = false; return; }
+  // Audio, ZIP, or names without extension (some phones): the server checks the real content.
+  const skip = /\.(jpe?g|png|gif|webp|bmp|txt|nfo|pdf|lrc|cue|m3u8?|pls|ini|db|ds_store|url|log|sfv)$/i;
+  const accepted = [...files].filter(file => !skip.test(file.name) && !file.name.startsWith('.') && file.size > 0);
+  if (!accepted.length) { $('uploadError').textContent = 'Seleziona file audio, uno ZIP o una cartella con canzoni.'; $('uploadError').hidden = false; return; }
   uploading = true;
   $('uploadError').hidden = true;
   $('uploadProgress').hidden = false;
   $('chooseFiles').disabled = $('chooseFolder').disabled = true;
+  const failed = [];
   try {
     for (let i = 0; i < accepted.length; i++) {
       const file = accepted[i];
       const path = file.webkitRelativePath || file.name;
       $('uploadStatus').textContent = `Caricamento ${i + 1} di ${accepted.length}: ${file.name}`;
-      await uploadFile(file, path, i, accepted.length);
+      try { await uploadFile(file, path, i, accepted.length); }
+      catch (error) { failed.push(error.message); }
       $('progress').value = Math.round((i + 1) / accepted.length * 100);
     }
-    $('uploadStatus').textContent = `${accepted.length} brani caricati su Home Assistant`;
-    await refresh();
-  } catch (error) {
-    $('uploadError').textContent = error.message;
-    $('uploadError').hidden = false;
+    const ok = accepted.length - failed.length;
+    $('uploadStatus').textContent = `${ok} di ${accepted.length} file caricati`;
+    if (failed.length) {
+      $('uploadError').textContent = `Non caricati (${failed.length}): ` + failed.slice(0, 5).join(' · ') + (failed.length > 5 ? ' …' : '');
+      $('uploadError').hidden = false;
+    }
     await refresh();
   } finally {
     uploading = false;

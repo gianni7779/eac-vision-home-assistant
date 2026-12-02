@@ -2,9 +2,11 @@
 
 ## Uso
 
-Apri **EAC Musica** nella barra laterale di Home Assistant sul telefono o computer. Per ascoltare nel browser scegli un brano nella lista o premi **Riproduci casuale**. Dopo un brano scelto manualmente, gli altri proseguono in ordine casuale. Il cursore cambia posizione; il volume controlla il browser corrente.
+**Senza login:** da telefono, PC o browser di casa apri `http://IP-di-Home-Assistant:8800` (es. `http://192.168.1.10:8800`). Funziona solo dalla rete di casa: le richieste da internet vengono rifiutate. La porta si cambia in **Configurazione → Rete** dell'app.
 
-Premi **Aggiungi musica** per selezionare singoli file o un'intera cartella. Per la playlist consegnata insieme all'app, dal computer scegli la cartella `C:\Musica\playlist`. Se hai solo lo ZIP dei 128 brani, estrailo prima, poi scegli la cartella estratta. L'upload copia i file al server Home Assistant, uno alla volta; lascia aperta la pagina fino al completamento. Le sottocartelle vengono conservate. Un file nuovo con lo stesso percorso sostituisce quello precedente.
+In alternativa apri **EAC Musica** nella barra laterale di Home Assistant sul telefono o computer. Per ascoltare nel browser scegli un brano nella lista o premi **Riproduci casuale**. Dopo un brano scelto manualmente, gli altri proseguono in ordine casuale. Il cursore cambia posizione; il volume controlla il browser corrente.
+
+Premi **Aggiungi musica** per selezionare singoli file, uno ZIP di canzoni (viene estratto sul server) o un'intera cartella. Per la playlist consegnata insieme all'app, dal computer scegli la cartella `C:\Musica\playlist`. Puoi anche caricare direttamente lo ZIP dei 128 brani. L'upload copia i file al server Home Assistant, uno alla volta; lascia aperta la pagina fino al completamento. Le sottocartelle vengono conservate. Un file nuovo con lo stesso percorso sostituisce quello precedente.
 
 Puoi aggiungere brani anche copiandoli nella cartella `media/eac_cast_music` tramite la condivisione di rete di Home Assistant. Dopo la copia premi **Aggiorna elenco**. La musica rimane disponibile dopo il riavvio e dopo gli aggiornamenti dell'app.
 
@@ -16,7 +18,7 @@ Per l'installazione locale alternativa, installa **Samba share** o **Terminal & 
 
 ## Privacy e rete
 
-Il server dell'app ascolta sulla rete interna di Home Assistant e accetta le richieste web solo dal proxy Ingress del Supervisor. Non pubblica porte verso la LAN. Home Assistant gestisce l'autenticazione. Per tenerla solo nella rete di casa, configura Home Assistant senza accesso remoto o inoltro delle porte sul router. L'app compare nella barra laterale agli amministratori.
+Il server accetta richieste solo da indirizzi della rete locale (192.168.x.x, 10.x.x.x, 172.16-31.x.x) e dal proxy Ingress di Home Assistant. Sulla porta 8800 non c'è login: chiunque sia collegato al tuo Wi-Fi può aprirla. Non fare l'inoltro della porta 8800 sul router. Per tenerla solo nella rete di casa, configura Home Assistant senza accesso remoto o inoltro delle porte sul router. L'app compare nella barra laterale agli amministratori.
 
 ## Problemi comuni
 
