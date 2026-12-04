@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, "/opt/eac")
 import core
+from mp4_compat import needs_audio_edit_fix, recorded_audio_samples
 
 
 async def main():
@@ -52,6 +53,17 @@ async def main():
             )
             codecs = {stream["codec_name"] for stream in json.loads(probe.stdout)["streams"]}
             assert {"h264", "aac"} <= codecs, (file, codecs)
+            audio_probe = subprocess.run(
+                ["ffprobe", "-v", "error", "-select_streams", "a:0", "-count_frames",
+                 "-show_entries", "stream=nb_read_frames", "-of", "json", str(file)],
+                check=True, capture_output=True, text=True,
+            )
+            audio_frames = json.loads(audio_probe.stdout)["streams"][0].get("nb_read_frames", "0")
+            assert int(audio_frames) > 0, (file, audio_frames)
+            assert recorded_audio_samples(file) is True and not needs_audio_edit_fix(file), file
+            with file.open("rb") as clip:
+                head = clip.read(1024 * 1024)
+            assert head.find(b"moov") > 0 and head.find(b"moov") < head.find(b"mdat"), file
             completed[cid] = {"files": len(files), "bytes": file.stat().st_size}
         last_cpu = core.container_resources()["cpu_usec"]
         elapsed = time.monotonic() - start

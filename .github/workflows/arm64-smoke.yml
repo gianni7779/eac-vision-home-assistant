@@ -20,6 +20,7 @@ jobs:
         run: |
           docker run --rm --entrypoint sh eac-vision-ha-arm64:test -c 'test "$(uname -m)" = aarch64 && test -x /usr/local/bin/go2rtc && ffmpeg -version >/dev/null && python3 -m py_compile /opt/eac/core.py /opt/eac/server.py'
           docker run --rm --entrypoint python3 -v "$PWD:/work:ro" -w /work eac-vision-ha-arm64:test -m unittest discover -s tests
+          docker run --rm --entrypoint python3 -e EAC_PI_APP_DIR=/opt/eac -v "$PWD/tests:/tests:ro" eac-vision-ha-arm64:test /tests/check_recording_audio.py
       - name: Boot add-on and check HTTP status
         run: |
           expected_version="$(sed -n 's/^version: *"\([^"]*\)".*/\1/p' eac_vision_pi4/config.yaml)"

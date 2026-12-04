@@ -1,5 +1,11 @@
 # Novità
 
+## 0.5.12
+
+- Le nuove clip MP4 hanno l'indice all'inizio e non generano una lista di modifica audio errata.
+  Le registrazioni vecchie con audio non riproducibile vengono riparate a richiesta, senza
+  ricodificare il video. La conversione video a richiesta usa meno thread sul Raspberry Pi.
+
 ## 0.5.11
 
 - La conversione H.264 delle registrazioni vecchie ora riprova con un metodo di scorta e,
