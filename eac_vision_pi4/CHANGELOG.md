@@ -1,5 +1,10 @@
 # Novità
 
+## 0.5.13
+
+- Il proxy HLS riprova un segmento se go2rtc restituisce un errore temporaneo,
+  per ridurre video neri e blocchi nelle app mobili.
+
 ## 0.5.12
 
 - Le nuove clip MP4 hanno l'indice all'inizio e non generano una lista di modifica audio errata.
