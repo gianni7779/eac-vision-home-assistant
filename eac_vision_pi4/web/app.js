@@ -18,7 +18,7 @@ function toast(message) {
 }
 async function request(path, options = {}) {
   const response = await fetch(apiUrl(path), {cache:'no-store', ...options});
-  if (!response.ok) throw new Error((await response.text()).slice(0, 250) || `HTTP ${response.status}`);
+  if (!response.ok) { const body=(await response.text()).trim(); throw new Error(/^\s*</.test(body) ? `HTTP ${response.status}` : (body.slice(0, 250) || `HTTP ${response.status}`)); }
   return response.json();
 }
 function showControls() {

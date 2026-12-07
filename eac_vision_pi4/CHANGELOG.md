@@ -1,5 +1,12 @@
 # Novità
 
+## 0.5.14
+
+- Pannello con lo stile EAC: stessi colori, caratteri (Sora e Inter, inclusi
+  nell'app, nessun collegamento esterno) e pulsanti del sito eactechnologies.it.
+- Se il servizio non risponde, l'avviso mostra un messaggio breve invece del
+  codice della pagina di errore.
+
 ## 0.5.13
 
 - Il proxy HLS riprova un segmento se go2rtc restituisce un errore temporaneo,
