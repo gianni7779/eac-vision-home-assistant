@@ -12,7 +12,8 @@ from urllib.parse import quote, urlencode
 import aiohttp
 from aiohttp import WSMsgType, web
 
-from core import APP_NAME, APP_VERSION, FILE_RE, HA_REST, GO_API, MAX_CAMERAS, Vision
+from core import APP_NAME, APP_VERSION, FILE_RE, HA_REST, HA_WS, GO_API, MAX_CAMERAS, Vision
+import controls
 
 HERE = Path(__file__).resolve().parent
 DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -62,6 +63,18 @@ async def client_auth(request: web.Request, handler):
     response.headers["Cache-Control"] = "no-store"
     response.headers["Referrer-Policy"] = "no-referrer"
     return response
+
+
+async def ezviz_list(request: web.Request) -> web.Response:
+    v = vision(request)
+    await v.controls.refresh_devices(force=request.query.get("force") == "1")
+    cams = {}
+    for cid, cam in v.config["cameras"].items():
+        q = v.controls.quick(cid)
+        cams[cid] = {"choice": cam.get("ezviz_device", ""), "device": v.controls.ezviz_device_for(cid),
+                     "siren": bool(q["siren"]), "light": bool(q["light"]), "ptz": bool(q["ptz"]),
+                     "talk": v.controls.talk_codec(cid) != "", "settings": len(v.controls.entities_for(cid))}
+    return web.json_response({"devices": v.controls.ezviz_devices(), "cameras": cams})
 
 
 async def index(_: web.Request) -> web.Response:
@@ -117,6 +130,11 @@ async def set_camera(request: web.Request) -> web.Response:
         raise web.HTTPBadRequest(text="Stato movimenti ONVIF non valido")
     if motion_events_enabled and not motion_entity:
         raise web.HTTPBadRequest(text="Nessun sensore di movimento ONVIF per questa telecamera")
+    if "ezviz_device" in body:
+        choice = str(body.get("ezviz_device") or "")
+        if choice and choice != "none" and choice not in {d["id"] for d in v.controls.ezviz_devices()}:
+            raise web.HTTPBadRequest(text="Dispositivo EZVIZ non trovato")
+        cam["ezviz_device"] = choice
     if "name" in body:
         cam["name"] = str(body["name"]).strip()[:80] or cam["name"]
     cam["mode"] = mode
@@ -322,10 +340,12 @@ async def hls(request: web.Request) -> web.Response:
 
 async def nvr_cameras(request: web.Request) -> web.Response:
     v = vision(request)
+    await v.controls.refresh_devices()
+    asyncio.create_task(v.controls.probe_all([cid for cid, _ in v.configured()]))
     cams = [{"id": cid, "name": cam.get("name", cid), "sub": False, "snapshot": True, "mjpeg": False,
              "convert": False, "recorded": cam.get("mode") != "off" and bool(v.storage_root(require_space=False)),
              "recording": cid in v.recorders and v.recorders[cid].returncode is None,
-             "recordedAudio": v.recorded_audio(cid)}
+             "recordedAudio": v.recorded_audio(cid), **v.controls.camera_flags(cid)}
             for cid, cam in v.configured()]
     return web.json_response({"name": APP_NAME, "cams": cams, "mosaic": False})
 
@@ -396,6 +416,8 @@ async def notify_test(request: web.Request) -> web.Response:
 def make_ingress(v: Vision) -> web.Application:
     app = web.Application(middlewares=[ingress_only])
     app[VISION_KEY] = v
+    if not hasattr(v, "controls"):
+        v.controls = controls.Controls(v, HA_REST, HA_WS, GO_API)
     app.router.add_get("/", index)
     app.router.add_static("/web", HERE / "web", show_index=False)
     app.router.add_get("/api/status", status)
@@ -405,6 +427,7 @@ def make_ingress(v: Vision) -> web.Application:
     app.router.add_post("/api/notify-test", notify_test)
     app.router.add_post("/api/refresh", refresh)
     app.router.add_post("/api/cameras/{cid}", set_camera)
+    app.router.add_get("/api/ezviz", ezviz_list)
     app.router.add_post("/api/storage", set_storage)
     app.router.add_post("/api/client-key", set_client_key)
     app.router.add_post("/api/view", set_view)
@@ -420,6 +443,8 @@ def make_ingress(v: Vision) -> web.Application:
 def make_lan(v: Vision) -> web.Application:
     app = web.Application(middlewares=[client_auth])
     app[VISION_KEY] = v
+    if not hasattr(v, "controls"):
+        v.controls = controls.Controls(v, HA_REST, HA_WS, GO_API)
     app.router.add_get("/eacnvr/info", nvr_info)
     app.router.add_get("/eacnvr/cameras", nvr_cameras)
     app.router.add_get("/eacnvr/views", nvr_views)
@@ -436,6 +461,7 @@ def make_lan(v: Vision) -> web.Application:
     app.router.add_get("/eacnvr/recent", nvr_recent)
     app.router.add_get("/eacnvr/file", recording_file)
     app.router.add_get("/eacnvr/state", nvr_state)
+    controls.add_routes(app, lambda r: vision(r).controls, cid_of)
     app.router.add_route("OPTIONS", "/{path:.*}", nvr_info)
     return app
 
