@@ -1,5 +1,11 @@
 # Novità
 
+## 0.5.18
+
+- Impostazioni telecamera più pulite: nascosti tergicristallo, autofocus e data/ora che ONVIF crea anche
+  per le telecamere che non li hanno; "Riavvia la telecamera" sempre disponibile (utile se una
+  telecamera nuova manda audio muto: dopo il riavvio l'audio torna).
+
 ## 0.5.17
 
 - **PTZ senza ritardo.** Con l'account EZVIZ di Home Assistant la telecamera parte quando premi
