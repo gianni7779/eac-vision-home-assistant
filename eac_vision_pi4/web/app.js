@@ -522,6 +522,7 @@ function preloadNextRecording(index){
 }
 function showRecordingState(message) {
   recordingSegments=[];recordingEvents=[];stopRecordingPlayback();
+  $('record-events-list').replaceChildren();$('record-events-count').textContent='0';
   $('record-count').textContent='Nessun video';
   $('record-summary').textContent=message;
   $('timeline-coverage').replaceChildren();
@@ -571,6 +572,22 @@ function renderRecordingTimeline() {
   $('record-count').textContent=`${Math.floor(minutes/60)} h ${String(minutes%60).padStart(2,'0')} min`;
   $('record-summary').textContent=`Il blu indica le ore disponibili. ${recordingEvents.length} movimenti ONVIF in questo giorno. Durante la visione, il video prosegue automaticamente.`;
   $('record-day-label').textContent=$('record-day').value;
+  renderRecordingEvents();
+}
+function renderRecordingEvents(){
+  const list=$('record-events-list');list.replaceChildren();
+  const events=[...recordingEvents].sort((a,b)=>a.start-b.start);
+  $('record-events-count').textContent=String(events.length);
+  if(!events.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Nessun rilevamento in questo giorno.';list.append(empty);return}
+  for(const event of events){
+    const at=new Date(event.start),second=at.getHours()*3600+at.getMinutes()*60+at.getSeconds();
+    const button=document.createElement('button');button.type='button';button.className='record-event-button';
+    const icon=document.createElement('span');icon.className='record-event-icon movimento';icon.textContent='●';
+    const title=document.createElement('strong');title.textContent='Movimento';
+    const time=document.createElement('small');time.textContent=clockText(second,true);
+    button.append(icon,title,time);button.setAttribute('aria-label','Riproduci movimento delle '+clockText(second,true));
+    button.addEventListener('click',()=>seekRecording(Math.max(0,second-5)));list.append(button);
+  }
 }
 function playRecording(index, offset=0) {
   if(index<0||index>=recordingSegments.length)return;
