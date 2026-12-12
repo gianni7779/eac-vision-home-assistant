@@ -1,5 +1,10 @@
 # Novità
 
+## 0.5.21
+
+- Aggiunta dashboard web EAC Vision diretta nella rete locale su porta 8099, protetta dal codice delle app e senza passare dall'interfaccia di Home Assistant.
+- Nelle registrazioni è possibile inserire l'orario preciso fino ai secondi.
+
 ## 0.5.20
 
 - Riparazione audio più prudente: le EZVIZ azzerano l'audio quando c'è silenzio, quindi la

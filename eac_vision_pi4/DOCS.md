@@ -21,7 +21,7 @@ Nella UI **Registrazioni** non devi aprire i segmenti uno per uno: seleziona tel
 
 ## Altri dispositivi EAC Vision
 
-La porta locale **8766** espone l'API EAC Vision NVR. Nei client PC/TV/telefono inserisci **l'indirizzo del tuo Home Assistant** nella rete locale, la porta **8766** (non 8123) e il codice mostrato nelle Impostazioni dell'app. PC e TV LG/Samsung importano la vista Principale; su Android usa **Vista +** per aggiungere alla vista le telecamere importate. Il live usa WebSocket MSE; le registrazioni sono MP4 accessibili ai client esistenti. La dashboard interna è protetta dall'Ingress di Home Assistant. Non inoltrare la porta 8766 su Internet.
+La porta locale **8766** espone l'API EAC Vision NVR. Nei client PC/TV/telefono inserisci **l'indirizzo del tuo Home Assistant** nella rete locale, la porta **8766** (non 8123) e il codice mostrato nelle Impostazioni dell'app. Per aprire la dashboard web direttamente dalla rete locale usa `http://IP_DI_HOME_ASSISTANT:8099`: compare il login con lo stesso codice delle app e poi la pagina EAC Vision completa, senza passare dall'interfaccia HA. PC e TV LG/Samsung importano la vista Principale; su Android usa **Vista +** per aggiungere alla vista le telecamere importate. Il live usa WebSocket MSE; le registrazioni sono MP4 accessibili ai client esistenti. Non inoltrare le porte 8099/8766 su Internet.
 
 ### Fuori casa
 

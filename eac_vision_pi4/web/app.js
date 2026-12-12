@@ -115,6 +115,24 @@ function chooseLiveTile(id) {
     for (const tile of document.querySelectorAll('#camera-grid .tile')) tile.classList.remove('move-source');
   } else moveSelectedCamera(moveSource, id);
 }
+// Viste condivise con le app (stessi layout di EAC Vision PC/TV): [x, y, larghezza, altezza]
+const VIEW_LAYOUTS={
+  L6:{cols:3,rows:3,cells:[[0,0,2,2],[2,0,1,1],[2,1,1,1],[0,2,1,1],[1,2,1,1],[2,2,1,1]]},
+  L7:{cols:4,rows:4,cells:[[1,1,2,2],[1,0,2,1],[3,0,1,2],[3,2,1,2],[1,3,2,1],[0,2,1,2],[0,0,1,2]]},
+  L8:{cols:4,rows:4,cells:[[0,0,3,3],[3,0,1,1],[3,1,1,1],[3,2,1,1],[0,3,1,1],[1,3,1,1],[2,3,1,1],[3,3,1,1]]},
+  L13:{cols:4,rows:4,cells:[[1,1,2,2],[0,0,1,1],[1,0,1,1],[2,0,1,1],[3,0,1,1],[0,1,1,1],[3,1,1,1],[0,2,1,1],[3,2,1,1],[0,3,1,1],[1,3,1,1],[2,3,1,1],[3,3,1,1]]}
+};
+function currentView(){const v=(state&&state.views||[])[0];return v&&VIEW_LAYOUTS[v.layout]&&!reorderMode?v:null}
+function renderViewGrid(grid, view){
+  const def=VIEW_LAYOUTS[view.layout],box=document.createElement('div');box.className='view-grid';
+  box.style.gridTemplateColumns=`repeat(${def.cols},1fr)`;box.style.gridTemplateRows=`repeat(${def.rows},1fr)`;
+  def.cells.forEach((c,i)=>{
+    const cam=state.cameras.find(x=>x.id===view.slots[i]);
+    const tile=cam?makeTile(cam,i<budget):Object.assign(document.createElement('div'),{className:'tile'});
+    tile.style.gridColumn=(c[0]+1)+' / span '+c[2];tile.style.gridRow=(c[1]+1)+' / span '+c[3];box.append(tile);
+  });
+  grid.append(box);
+}
 function makeTile(cam, live) {
   const tile = document.createElement('div'); tile.className='tile'; tile.dataset.id=cam.id;
   const image = document.createElement('img'); image.alt=''; image.loading='lazy'; image.draggable=false; image.src=apiUrl('api/snapshot/'+encodeURIComponent(cam.id)+'?t='+Date.now()); tile.append(image);
@@ -148,12 +166,14 @@ function renderLive(force=false) {
   if (detailCamId) return;
   const cams=orderedLiveCameras();
   $('reorder-button').disabled=cams.length<2&&!reorderMode;
-  const signature=cams.map(c=>c.id+':'+c.name+':'+c.recording).join('|')+':'+budget;
+  const signature=cams.map(c=>c.id+':'+c.name+':'+c.recording).join('|')+':'+budget+':'+JSON.stringify(currentView());
   if (!force && signature===visibleIds) return;
   visibleIds=signature; stopPlayers();
   const grid=$('camera-grid'); grid.replaceChildren();
   $('empty-live').hidden=cams.length>0; grid.hidden=cams.length===0;
   if (!cams.length) return;
+  const view=currentView();
+  if (view) { renderViewGrid(grid, view); return; }
   let offset=0;
   const counts=cameraRows(cams.length),columns=Math.max(...counts);
   for (const count of counts) {
@@ -486,6 +506,7 @@ function stopRecordingPlayback() {
   $('player-empty').querySelector('strong').textContent='Pronto per la riproduzione';
   $('player-empty').querySelector('small').textContent='Seleziona un orario sulla barra per iniziare.';
   $('playback-title').textContent='Scegli un orario';
+  $('record-time').value='';
   recordingIndex=-1;pendingSeek=0;
   $('timeline-marker').hidden=true;$('timeline-clock').textContent='--:--:--';
   $('record-timeline').setAttribute('aria-valuenow','0');
@@ -506,6 +527,7 @@ function updatePlaybackPosition(seconds) {
   $('timeline-marker').hidden=false;
   $('timeline-marker').style.left=(at/86400*100)+'%';
   $('timeline-clock').textContent=clockText(at,true);
+  if(document.activeElement!==$('record-time'))$('record-time').value=clockText(at,true);
   $('record-timeline').setAttribute('aria-valuenow',String(Math.floor(at/60)));
   $('record-timeline').setAttribute('aria-valuetext',clockText(at));
   const hour=Math.floor(at/3600);
@@ -591,6 +613,17 @@ function previewRecording(seconds){
 function timelineSecond(event){
   const rect=$('record-timeline').getBoundingClientRect();
   return Math.max(0,Math.min(86399,(event.clientX-rect.left)/rect.width*86400));
+}
+function exactRecordingSecond(){
+  const value=$('record-time').value.trim(),match=/^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);
+  if(!match)return null;
+  const hour=Number(match[1]),minute=Number(match[2]),second=Number(match[3]||0);
+  return hour<24&&minute<60&&second<60?hour*3600+minute*60+second:null;
+}
+function seekExactRecordingTime(){
+  const second=exactRecordingSecond();
+  if(second==null){toast('Inserisci un orario valido nel formato HH:MM:SS');return}
+  seekRecording(second);
 }
 async function loadRecordings() {
   if(!state)return;
@@ -706,6 +739,7 @@ $('show-camera-names').addEventListener('change',async event=>{
 $('detection-toast').checked=localStorage.getItem('eac-detection-toast')!=='0';
 $('detection-toast').addEventListener('change',event=>{localStorage.setItem('eac-detection-toast',event.target.checked?'1':'0');if(!event.target.checked)hideMotionToast()});
 $('record-cam').addEventListener('change',loadRecordings);$('record-day').addEventListener('change',loadSegments);$('record-refresh').addEventListener('click',loadRecordings);
+$('record-go-time').addEventListener('click',seekExactRecordingTime);$('record-time').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();seekExactRecordingTime()}});
 for(const [id,step] of [['record-prev',1],['record-next',-1]])$(id).addEventListener('click',()=>{
   const select=$('record-day'),next=select.selectedIndex+step;
   if(next>=0&&next<select.options.length){select.selectedIndex=next;loadSegments()}
