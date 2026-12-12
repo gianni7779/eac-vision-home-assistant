@@ -5,7 +5,7 @@ const base = location.pathname.endsWith('/') ? location.pathname : location.path
 const apiUrl = path => base + path;
 let state = null, page = 'live', players = [], visibleIds = '', selectedCam = null, toastTimer = 0, hideTimer = 0, storageDirty = false;
 let reorderMode = false, moveSource = null, savingOrder = false;
-let recordingSegments = [], recordingEvents = [], recordingIndex = -1, pendingSeek = 0, recordingLoad = 0;
+let recordingSegments = [], recordingEvents = [], recordingIndex = -1, pendingSeek = 0, recordingLoad = 0, recordingPreload = null, recordingPreloadIndex = -1;
 let previewIndex = -1, previewOffset = 0, previewLast = 0, previewDragging = false, previewSecond = 0, skipTimelineClick = false;
 let detailCamId = null, detailPlayer = null, detailCams = [], detailAudioAvailable = false, detailAudioChecked = false, detailAudioOn = false, preferredRecordingCam = null;
 let budget = Number(localStorage.getItem('eac-live-budget') || '4');
@@ -501,6 +501,7 @@ function clockText(seconds, withSeconds=false) {
 }
 function stopRecordingPlayback() {
   hideRecordingPreview();
+  if(recordingPreload){recordingPreload.pause();recordingPreload.removeAttribute('src');recordingPreload.load();recordingPreload.remove();recordingPreload=null;recordingPreloadIndex=-1}
   const video=$('playback'); video.pause(); video.removeAttribute('src'); video.load(); video.hidden=true;
   $('player-empty').hidden=false;
   $('player-empty').querySelector('strong').textContent='Pronto per la riproduzione';
@@ -512,6 +513,12 @@ function stopRecordingPlayback() {
   $('record-timeline').setAttribute('aria-valuenow','0');
   $('record-timeline').setAttribute('aria-valuetext','00:00');
   for(const button of $('record-hours').children)button.classList.remove('active');
+}
+function preloadNextRecording(index){
+  if(recordingPreload){recordingPreload.pause();recordingPreload.removeAttribute('src');recordingPreload.load();recordingPreload.remove();recordingPreload=null;recordingPreloadIndex=-1}
+  const next=recordingSegments[index+1];if(!next)return;
+  const pre=document.createElement('video');pre.preload='auto';pre.muted=true;pre.playsInline=true;pre.src=apiUrl('api/recording/'+encodeURIComponent($('record-cam').value)+'/'+encodeURIComponent(next.name));
+  pre.style.cssText='position:fixed;width:2px;height:2px;left:-10px;top:-10px;opacity:.01;pointer-events:none';pre.setAttribute('aria-hidden','true');document.body.append(pre);pre.load();recordingPreload=pre;recordingPreloadIndex=index+1;
 }
 function showRecordingState(message) {
   recordingSegments=[];recordingEvents=[];stopRecordingPlayback();
@@ -547,8 +554,9 @@ function renderRecordingTimeline() {
   const events=$('timeline-events');events.replaceChildren();
   for(const event of recordingEvents){
     const at=new Date(event.start),second=at.getHours()*3600+at.getMinutes()*60+at.getSeconds();
-    const mark=document.createElement('span');mark.className='timeline-event movimento';
-    mark.style.left=(second/86400*100)+'%';events.append(mark);
+    const mark=document.createElement('button');mark.type='button';mark.className='timeline-event movimento';
+    mark.style.left=(second/86400*100)+'%';mark.title='Movimento · '+clockText(second,true);mark.setAttribute('aria-label','Vai al movimento delle '+clockText(second,true));
+    mark.addEventListener('click',click=>{click.stopPropagation();seekRecording(second)});events.append(mark);
   }
   for(let hour=0;hour<24;hour++){
     const button=document.createElement('button');button.type='button';button.className='hour-button';
@@ -575,6 +583,7 @@ function playRecording(index, offset=0) {
   if(video.src===new URL(url,location.href).href&&video.readyState>=1){
     video.currentTime=Math.min(pendingSeek,Math.max(0,video.duration-.1));video.play().catch(()=>{});
   }else{video.src=url;video.load()}
+  preloadNextRecording(index);
 }
 function seekRecording(seconds) {
   if(!recordingSegments.length){toast('Nessuna registrazione disponibile a quest’ora');return}

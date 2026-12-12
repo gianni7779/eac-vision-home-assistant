@@ -1,5 +1,10 @@
 # Novità
 
+## 0.5.22
+
+- I marker colorati della timeline registrazioni nella dashboard HA/web sono cliccabili e aprono direttamente l'orario del movimento.
+- La riproduzione web precarica il clip successivo per ridurre il nero durante il passaggio tra segmenti.
+
 ## 0.5.21
 
 - Aggiunta dashboard web EAC Vision diretta nella rete locale su porta 8099, protetta dal codice delle app e senza passare dall'interfaccia di Home Assistant.

@@ -68,7 +68,7 @@ body:not(.live-mode) #topbar { background:#0b1828cc; backdrop-filter:blur(14px);
 .timeline-coverage { position:absolute; inset:0; overflow:hidden; border-radius:7px; pointer-events:none; }
 .timeline-span { position:absolute; top:0; bottom:0; background:linear-gradient(180deg,#2dd4ff,#1aa6d7); min-width:2px; box-shadow:0 0 8px #50bfff55; }
 .timeline-events { position:absolute; inset:0; pointer-events:none; z-index:1; }
-.timeline-event { position:absolute; top:3px; bottom:3px; width:4px; min-width:4px; border-radius:3px; box-shadow:0 0 6px currentColor; }
+.timeline-event { position:absolute; top:3px; bottom:3px; width:10px; min-width:10px; margin-left:-3px; border:0; border-radius:3px; box-shadow:0 0 6px currentColor; cursor:pointer; pointer-events:auto; padding:0; }
 .timeline-event.movimento, .event-key.movimento { background:#a9c4d4; color:#a9c4d4; }
 .timeline-marker { position:absolute; top:-8px; bottom:-8px; width:3px; border-radius:3px; background:#fff; box-shadow:0 0 9px #fff; pointer-events:none; z-index:2; }
 .timeline-marker::before { content:""; position:absolute; top:-3px; left:-4px; width:11px; height:11px; border-radius:50%; background:#fff; }
@@ -167,3 +167,6 @@ body.reorder-mode #camera-grid .tile.move-source, body.reorder-mode #camera-grid
 .camset-row > span { flex:1; }
 .camset-row input[type=checkbox] { width:22px; height:22px; }
 .camset-row input[type=range] { width:140px; }
+
+.view-grid { display:grid; gap:5px; flex:1; min-height:0; }
+.view-grid .tile { cursor:pointer; }
